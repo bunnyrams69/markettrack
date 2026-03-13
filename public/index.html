@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>MarketTrack v4 — AI Trading Intelligence (₹ INR)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#060810;color:#c8d8e8;font-family:'Share Tech Mono',monospace;min-height:100vh}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 20px;border-bottom:1px solid #1a2535;background:#040608;flex-wrap:wrap;gap:6px}
+    .logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;letter-spacing:4px;color:#fff}
+    .logo .o{color:#f97316}.logo .v{font-size:12px;color:#22c55e;margin-left:4px}
+    .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .live-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px;animation:pulse 1.5s infinite}
+    .dot-green{background:#22c55e}.dot-orange{background:#f97316}
+    @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,0.4)}50%{opacity:.7;box-shadow:0 0 0 4px rgba(34,197,94,0)}}
+    .badge{font-size:9px;padding:2px 7px;border:1px solid;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;position:relative}
+    .b-green{border-color:rgba(34,197,94,0.4);color:#22c55e;background:rgba(34,197,94,0.07)}
+    .b-orange{border-color:rgba(249,115,22,0.4);color:#f97316;background:rgba(249,115,22,0.07)}
+    .b-red{border-color:rgba(239,68,68,0.4);color:#ef4444;background:rgba(239,68,68,0.07)}
+    .b-purple{border-color:rgba(168,85,247,0.4);color:#a855f7;background:rgba(168,85,247,0.07)}
+    .b-blue{border-color:rgba(59,130,246,0.4);color:#3b82f6;background:rgba(59,130,246,0.07)}
+    .notif-count{position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;font-size:9px;padding:1px 4px;border-radius:10px;min-width:16px;text-align:center}
+    #clock{font-size:10px;color:#1a3040}
+    #mktStatus{font-size:11px}
+
+    /* TABS */
+    .tabs{display:flex;border-bottom:1px solid #1a2535;background:#040608;overflow-x:auto}
+    .tab{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;padding:9px 18px;cursor:pointer;color:#2a5060;text-transform:uppercase;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s}
+    .tab:hover{color:#f97316}.tab.active{color:#f97316;border-bottom-color:#f97316}
+    .tab-content{display:none}.tab-content.active{display:flex}
+
+    /* LAYOUT */
+    .main-grid{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 85px);overflow:hidden}
+    .left-panel{border-right:1px solid #1a2535;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:calc(100vh - 85px);background:#040608}
+    .right-panel{padding:18px 22px;overflow-y:auto;max-height:calc(100vh - 85px);display:flex;flex-direction:column;gap:14px;width:100%}
+
+    .pl{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:#2a4060;text-transform:uppercase;margin-bottom:5px}
+    .ti{background:#0a1018;border:1px solid #1a3050;color:#f97316;font-family:'Share Tech Mono',monospace;font-size:12px;padding:8px 10px;outline:none;transition:border-color .2s;width:100%}
+    .ti:focus{border-color:#f97316}.ti::placeholder{color:#1a3040}
+    .ti.g{color:#22c55e}.ti.g:focus{border-color:#22c55e}
+    .anote{font-size:10px;color:#1a3040;padding:4px 7px;border:1px solid #0f1f30;line-height:1.5;margin-top:3px}
+    .div{height:1px;background:#0f1f30}
+    .tag{display:inline-flex;font-size:9px;padding:2px 5px;border:1px solid #1a3050;color:#2a5060;margin-right:2px;margin-bottom:2px;cursor:pointer;transition:all .15s}
+    .tag:hover{border-color:#f97316;color:#f97316}
+
+    .btn{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;padding:9px;cursor:pointer;text-transform:uppercase;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;background:transparent;margin-bottom:4px}
+    .bo{border:1px solid #f97316;color:#f97316}.bo:hover:not(:disabled){background:rgba(249,115,22,0.08)}
+    .bp{border:1px solid #a855f7;color:#a855f7}.bp:hover:not(:disabled){background:rgba(168,85,247,0.08)}
+    .bb{border:1px solid #3b82f6;color:#3b82f6}.bb:hover:not(:disabled){background:rgba(59,130,246,0.08)}
+    .bg{border:1px solid #22c55e;color:#22c55e}.bg:hover:not(:disabled){background:rgba(34,197,94,0.08)}
+    .btn:disabled{border-color:#1a3030;color:#1a3030;cursor:not-allowed}
+    .sp{width:10px;height:10px;border:2px solid #1a3030;border-radius:50%;animation:spin .7s linear infinite}
+    .spo{border-top-color:#f97316}.spp{border-top-color:#a855f7}.spb{border-top-color:#3b82f6}.spg{border-top-color:#22c55e}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .center-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:280px;opacity:.5}
+    .ct{font-family:'Barlow Condensed',sans-serif;font-size:20px;letter-spacing:5px;color:#2a5070;text-transform:uppercase}
+    .cs{font-size:11px;color:#1a3040;letter-spacing:2px;text-align:center}
+
+    .card{background:#080e14;border:1px solid #1a2535;padding:14px 18px}
+    .ctitle{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:#2a5060;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .ctitle::after{content:'';flex:1;height:1px;background:#1a2535}
+
+    /* RESULT HEADER */
+    .rh{display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #1a2535;padding-bottom:12px;flex-wrap:wrap;gap:10px}
+    .an{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase}
+    .at{font-size:10px;color:#2a6050;letter-spacing:3px;margin-top:2px}
+    .pv{font-size:28px;color:#22c55e}.pv.dn{color:#ef4444}
+    .pc{font-size:11px;margin-top:2px;display:flex;align-items:center;justify-content:flex-end;gap:3px}
+    .up{color:#22c55e}.dnt{color:#ef4444}
+    .ts{font-size:10px;color:#2a4050;margin-top:2px;text-align:right}
+    .tn{margin-top:6px;font-size:11px;color:#fbbf24;background:rgba(251,191,36,0.07);padding:5px 8px;border-left:2px solid #fbbf24}
+    .or{margin-top:4px;font-size:10px;padding:4px 8px;border-left:2px solid}
+    .or-b{color:#22c55e;background:rgba(34,197,94,0.05);border-color:#22c55e}
+    .or-d{color:#ef4444;background:rgba(239,68,68,0.05);border-color:#ef4444}
+    .or-n{color:#f97316;background:rgba(249,115,22,0.05);border-color:#f97316}
+
+    .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#1a2535}
+    .dc{background:#080e14;padding:9px 12px}
+    .dcl{font-size:9px;color:#2a5060;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+    .dcv{font-size:13px;color:#8ab0c8}
+
+    .chart-bars{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:6px}
+    .bw{display:flex;flex-direction:column;align-items:center;flex:1}
+    .bar{width:100%;border-radius:1px 1px 0 0;min-height:4px}
+    .bl{font-size:9px;color:#2a4050;margin-top:2px}
+
+    /* PRED CARD */
+    .pred-card{border:1px solid;padding:14px 18px}
+    .pred-up{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.02)}
+    .pred-dn{border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.02)}
+    .pb{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;letter-spacing:3px}
+    .pb-up{color:#22c55e}.pb-dn{color:#ef4444}
+    .cbn{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700}
+
+    /* WATCHLIST */
+    .wl-item{padding:10px 14px;background:#080e14;border:1px solid #1a2535;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;transition:border-color .2s}
+    .wl-item:hover{border-color:#f97316}
+    .wl-symbol{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:#fff}
+    .wl-price{font-size:14px;color:#22c55e}
+    .wl-meta{font-size:10px;color:#2a4050}
+    .wl-target{font-size:11px;color:#fbbf24}
+    .wl-del{font-size:11px;color:#ef4444;cursor:pointer;padding:2px 6px;border:1px solid rgba(239,68,68,0.3);transition:all .2s}
+    .wl-del:hover{background:rgba(239,68,68,0.1)}
+
+    /* ALERTS */
+    .alert-item{padding:10px 14px;background:#080e14;border-left:3px solid;margin-bottom:5px;transition:opacity .2s}
+    .alert-item.unread{opacity:1}.alert-item.read{opacity:.5}
+    .al-up{border-color:#22c55e}.al-down{border-color:#ef4444}.al-target{border-color:#fbbf24}.al-warning{border-color:#f97316}.al-info{border-color:#3b82f6}
+    .al-msg{font-size:12px;color:#a0c0d8;line-height:1.4;margin-bottom:3px}
+    .al-meta{font-size:10px;color:#2a4050;display:flex;justify-content:space-between}
+    .al-read-btn{font-size:9px;color:#3b82f6;cursor:pointer;border:1px solid rgba(59,130,246,0.2);padding:1px 5px}
+
+    /* ACCURACY */
+    .acc-big{font-family:'Barlow Condensed',sans-serif;font-size:64px;font-weight:900;letter-spacing:2px;text-align:center}
+    .acc-label{font-size:10px;letter-spacing:3px;color:#4a6070;text-align:center;margin-top:4px;text-transform:uppercase}
+    .acc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#1a2535;margin-top:12px}
+
+    /* HISTORY TABLE */
+    .ht{width:100%;border-collapse:collapse;font-size:11px}
+    .ht th{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:2px;color:#2a5060;padding:7px 10px;text-align:left;border-bottom:1px solid #1a2535;text-transform:uppercase}
+    .ht td{color:#7090a8;padding:7px 10px;border-bottom:1px solid #0f1f30}
+    .ht tr:hover td{background:#0a1018}
+    .hup{color:#22c55e}.hdn{color:#ef4444}
+    .vcbtn{font-size:9px;padding:2px 6px;border:1px solid;cursor:pointer;background:transparent;font-family:'Share Tech Mono',monospace}
+    .vc-correct{border-color:#22c55e;color:#22c55e}
+    .vc-wrong{border-color:#ef4444;color:#ef4444}
+
+    /* SENTIMENT */
+    .sig-box{padding:14px 18px;border:2px solid;text-align:center}
+    .sig-buy{border-color:#22c55e;background:rgba(34,197,94,0.04)}
+    .sig-sell{border-color:#ef4444;background:rgba(239,68,68,0.04)}
+    .sig-hold{border-color:#eab308;background:rgba(234,179,8,0.04)}
+    .sig-watch{border-color:#3b82f6;background:rgba(59,130,246,0.04)}
+    .sw{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;letter-spacing:3px}
+    .sig-buy .sw{color:#22c55e}.sig-sell .sw{color:#ef4444}.sig-hold .sw{color:#eab308}.sig-watch .sw{color:#3b82f6}
+
+    /* AUTO-CHECK STATUS */
+    .auto-status{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #1a2535;background:#080e14;font-size:11px}
+    .auto-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .auto-on{background:#22c55e;animation:pulse .8s infinite}.auto-off{background:#2a4050}
+
+    .sb{background:#080e14;border:1px solid #1a3050;padding:12px 14px;line-height:1.7;font-size:12px;color:#7090a8}
+    .eb{background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:12px 14px;font-size:12px;line-height:1.5}
+    .disc{font-size:10px;color:#1a3040;text-align:center;padding:6px 0}
+    .nb{padding:9px 12px;background:#080e14;border-left:2px solid #1a3050;margin-bottom:5px}
+    .nb:hover{border-left-color:#f97316}
+    .nhl{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#a0c0d8;line-height:1.3;margin-bottom:3px}
+    .nm{font-size:10px;color:#2a4050;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .nbadge{font-size:9px;padding:1px 5px;letter-spacing:1px;text-transform:uppercase}
+    .nb-pos{background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.2)}
+    .nb-neg{background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.2)}
+    .nb-neu{background:rgba(249,115,22,0.1);color:#f97316;border:1px solid rgba(249,115,22,0.2)}
+    .gfi{padding:9px 12px;background:#080e14;border-left:2px solid;margin-bottom:5px}
+    .gfi-pos{border-color:#22c55e}.gfi-neg{border-color:#ef4444}.gfi-neu{border-color:#f97316}
+    .sr{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+    .sl{font-size:10px;color:#4a6070;width:90px;flex-shrink:0}
+    .sbb{flex:1;height:5px;background:#1a2535;border-radius:2px;overflow:hidden}
+    .sbf{height:5px;border-radius:2px;transition:width 1s}
+    .fgg{position:relative;width:160px;height:80px;overflow:hidden;margin:0 auto 10px}
+    .fgg-bg{width:160px;height:80px;border-radius:80px 80px 0 0;background:linear-gradient(to right,#ef4444,#f97316,#eab308,#22c55e);position:absolute}
+    .fgg-mask{width:120px;height:60px;border-radius:60px 60px 0 0;background:#080e14;position:absolute;bottom:0;left:20px}
+    .fgg-needle{width:2px;height:60px;background:#fff;position:absolute;bottom:0;left:50%;transform-origin:bottom center;transform:translateX(-50%) rotate(-90deg);transition:transform 1s}
+    .fgg-center{width:10px;height:10px;background:#fff;border-radius:50%;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%)}
+
+    ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#040608}::-webkit-scrollbar-thumb{background:#1a3050}
+    @media(max-width:650px){.main-grid{grid-template-columns:1fr}.left-panel,.right-panel{max-height:none}.dg{grid-template-columns:repeat(2,1fr)}.acc-grid{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<div style="display:flex;flex-direction:column;min-height:100vh">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">Market<span class="o">Track</span><span class="v">v4 ₹INR</span></div>
+    <div class="topbar-right">
+      <span><span class="live-dot dot-green"></span><span id="mktStatus">--</span></span>
+      <span class="badge b-orange" id="autoStatusBadge" onclick="toggleAutoCheck()">⏰ AUTO: OFF</span>
+      <span class="badge b-red" id="alertsBadge" onclick="switchTab('alerts')">🔔 ALERTS <span class="notif-count" id="alertCount" style="display:none">0</span></span>
+      <span class="badge b-purple" id="watchBadge" onclick="switchTab('watchlist')">👁 WATCH <span id="watchCount">0</span></span>
+      <span id="clock">UTC</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('market')">📈 Market</div>
+    <div class="tab" onclick="switchTab('predict')">🔮 Predict</div>
+    <div class="tab" onclick="switchTab('sentiment')">🧠 Sentiment</div>
+    <div class="tab" onclick="switchTab('watchlist')">👁 Watchlist</div>
+    <div class="tab" onclick="switchTab('alerts')">🔔 Alerts</div>
+    <div class="tab" onclick="switchTab('accuracy')">🎯 Accuracy</div>
+    <div class="tab" onclick="switchTab('chat')" style="color:#a855f7;border-bottom:2px solid transparent">💬 AI Chat</div>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT -->
+    <div class="left-panel">
+      <div>
+        <div class="pl">Groq API Key</div>
+        <input class="ti" id="apiKey" type="password" placeholder="Groq API key..."/>
+        <div class="anote">console.groq.com · Free · India ✓</div>
+      </div>
+      <div class="div"></div>
+      <div>
+        <div class="pl">Asset Name</div>
+        <input class="ti g" id="symbol" placeholder="Crude Oil, Bitcoin..."/>
+      </div>
+      <div>
+        <div class="pl">Target Value</div>
+        <input class="ti" id="targetValue" type="number" placeholder="e.g. 85000 (₹)"/>
+        <div class="anote">Get alerted when price hits ₹ target</div>
+      </div>
+
+      <button class="btn bo" id="fetchBtn" onclick="fetchData()">▶ FETCH DATA</button>
+      <button class="btn bp" id="predictBtn" onclick="runPrediction()" disabled>◆ AI PREDICTION</button>
+      <button class="btn bb" id="sentimentBtn" onclick="runSentiment()" disabled>● SENTIMENT</button>
+      <button class="btn bg" id="addWatchBtn" onclick="addToWatchlist()" disabled>+ ADD TO WATCHLIST</button>
+
+      <div class="div"></div>
+      <div>
+        <div class="pl">Quick</div>
+        <span class="tag" onclick="q('Crude Oil')">Crude Oil</span>
+        <span class="tag" onclick="q('Gold')">Gold</span>
+        <span class="tag" onclick="q('AAPL')">AAPL</span>
+        <span class="tag" onclick="q('Tesla')">Tesla</span>
+        <span class="tag" onclick="q('Bitcoin')">Bitcoin</span>
+        <span class="tag" onclick="q('S&P 500')">S&P 500</span>
+        <span class="tag" onclick="q('Nifty 50')">Nifty 50</span>
+        <span class="tag" onclick="q('Sensex')">Sensex</span>
+        <span class="tag" onclick="q('Ethereum')">ETH</span>
+        <span class="tag" onclick="q('NVIDIA')">NVDA</span>
+        <span class="tag" onclick="q('Silver')">Silver</span>
+        <span class="tag" onclick="q('Natural Gas')">Nat Gas</span>
+      </div>
+      <div class="div"></div>
+
+      <!-- AUTO-CHECK CONTROL -->
+      <div>
+        <div class="pl">Auto-Check Interval</div>
+        <select class="ti" id="intervalSelect" style="color:#22c55e">
+          <option value="15">Every 15 minutes</option>
+          <option value="30" selected>Every 30 minutes</option>
+          <option value="60">Every 1 hour</option>
+          <option value="120">Every 2 hours</option>
+        </select>
+        <div id="autoStatusBox" class="auto-status" style="margin-top:6px">
+          <div class="auto-dot auto-off" id="autoDot"></div>
+          <span id="autoStatusText">Auto-check OFF</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL WRAPPER — single grid cell, tabs swap inside -->
+    <div style="overflow-y:auto;max-height:calc(100vh - 85px);position:relative;">
+
+      <div class="right-panel" id="tab-market" style="display:flex">
+        <div class="center-screen" id="mktWelcome">
+          <div style="font-size:48px">📈</div>
+          <div class="ct">MarketTrack v4</div>
+          <div class="cs">All prices in Indian Rupees ₹<br/>Today's live trading data · Fetch · Predict · Sentiment</div>
+        </div>
+        <div id="mktResult" style="display:none;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <div class="right-panel" id="tab-predict" style="display:none">
+        <div class="center-screen" id="predWelcome"><div style="font-size:40px">🔮</div><div class="ct">Prediction</div><div class="cs">Fetch data first</div></div>
+        <div id="predResult" style="display:none;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <div class="right-panel" id="tab-sentiment" style="display:none">
+        <div class="center-screen" id="sentWelcome"><div style="font-size:40px">🧠</div><div class="ct">Sentiment</div><div class="cs">Fetch data first</div></div>
+        <div id="sentResult" style="display:none;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <div class="right-panel" id="tab-watchlist" style="display:none">
+        <div id="watchlistContent"><div class="center-screen"><div style="font-size:40px">👁</div><div class="ct">Watchlist</div><div class="cs">Add assets to monitor automatically</div></div></div>
+      </div>
+
+      <div class="right-panel" id="tab-alerts" style="display:none">
+        <div id="alertsContent"><div class="center-screen"><div style="font-size:40px">🔔</div><div class="ct">Alerts</div><div class="cs">Price & target alerts appear here</div></div></div>
+      </div>
+
+      <div class="right-panel" id="tab-accuracy" style="display:none">
+        <div id="accuracyContent"><div class="center-screen"><div style="font-size:40px">🎯</div><div class="ct">Accuracy</div><div class="cs">Track AI prediction accuracy over time</div></div></div>
+      </div>
+
+      <!-- CHAT TAB -->
+      <div id="tab-chat" style="display:none;flex-direction:column;height:calc(100vh - 85px);overflow:hidden;">
+
+        <!-- Chat header -->
+        <div style="padding:12px 20px;border-bottom:1px solid #1a2535;background:#040608;display:flex;align-items:center;gap:10px;flex-shrink:0">
+          <div style="width:32px;height:32px;background:linear-gradient(135deg,#a855f7,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🤖</div>
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;color:#fff">MarketTrack AI Assistant</div>
+            <div style="font-size:10px;color:#2a6050;letter-spacing:1px" id="chatContextLabel">Ask me anything about trading, markets, or the data you fetched</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap" id="chatSuggestions">
+            <span onclick="sendSuggestion(this)" style="font-size:9px;padding:3px 8px;border:1px solid rgba(168,85,247,0.3);color:#a855f7;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(168,85,247,0.1)'" onmouseout="this.style.background='transparent'">Should I buy now?</span>
+            <span onclick="sendSuggestion(this)" style="font-size:9px;padding:3px 8px;border:1px solid rgba(168,85,247,0.3);color:#a855f7;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(168,85,247,0.1)'" onmouseout="this.style.background='transparent'">Explain the prediction</span>
+            <span onclick="sendSuggestion(this)" style="font-size:9px;padding:3px 8px;border:1px solid rgba(168,85,247,0.3);color:#a855f7;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(168,85,247,0.1)'" onmouseout="this.style.background='transparent'">What are the risks?</span>
+            <span onclick="sendSuggestion(this)" style="font-size:9px;padding:3px 8px;border:1px solid rgba(168,85,247,0.3);color:#a855f7;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(168,85,247,0.1)'" onmouseout="this.style.background='transparent'">Best entry point?</span>
+          </div>
+        </div>
+
+        <!-- Messages area -->
+        <div id="chatMessages" style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+          <!-- Welcome message -->
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div style="width:28px;height:28px;background:linear-gradient(135deg,#a855f7,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">🤖</div>
+            <div style="background:#0d1520;border:1px solid #1a2535;padding:12px 16px;max-width:75%;line-height:1.6;font-size:12px;color:#a0c0d8;border-radius:0 8px 8px 8px">
+              👋 Hello! I'm your MarketTrack AI Assistant.<br><br>
+              I can help you with:<br>
+              • <span style="color:#22c55e">Understanding market data</span> you've fetched<br>
+              • <span style="color:#f97316">Trading strategies</span> and entry/exit points<br>
+              • <span style="color:#a855f7">Explaining predictions</span> and sentiment scores<br>
+              • <span style="color:#3b82f6">General finance questions</span> in simple Hindi/English<br><br>
+              <span style="color:#fbbf24">Tip: Fetch an asset first, then ask me about it for best results!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input area -->
+        <div style="padding:12px 20px;border-top:1px solid #1a2535;background:#040608;flex-shrink:0;display:flex;gap:10px;align-items:flex-end">
+          <textarea id="chatInput" placeholder="Ask anything... e.g. 'Should I buy Crude Oil today?' or 'What does the sentiment score mean?'"
+            style="flex:1;background:#0a1018;border:1px solid #1a3050;color:#c8d8e8;font-family:'Share Tech Mono',monospace;font-size:12px;padding:10px 14px;outline:none;resize:none;min-height:44px;max-height:120px;line-height:1.5;transition:border-color .2s"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"
+            oninput="this.style.height='44px';this.style.height=Math.min(this.scrollHeight,120)+'px'"
+            onfocus="this.style.borderColor='#a855f7'" onblur="this.style.borderColor='#1a3050'"></textarea>
+          <button onclick="sendChat()" id="chatSendBtn"
+            style="background:linear-gradient(135deg,#a855f7,#3b82f6);border:none;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;padding:12px 20px;cursor:pointer;flex-shrink:0;transition:opacity .2s;height:44px"
+            onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">SEND</button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  let curData=null,curSym="",autoOn=false;
+
+  // Clock & market status
+  function tick(){
+    const now=new Date();
+    document.getElementById("clock").textContent=now.toUTCString().replace("GMT","UTC");
+    const h=now.getUTCHours(),m=now.getUTCMinutes(),day=now.getUTCDay();
+    const open=day>=1&&day<=5&&(h*60+m)>=870&&(h*60+m)<=1230;
+    const el=document.getElementById("mktStatus");
+    el.textContent=open?"NYSE OPEN":"NYSE CLOSED";
+    el.style.color=open?"#22c55e":"#ef4444";
+  }
+  tick();setInterval(tick,1000);
+
+  // Poll alerts every 10s
+  setInterval(pollAlerts,10000);
+  function q(s){document.getElementById("symbol").value=s;}
+
+  function switchTab(t){
+    const tabNames=["market","predict","sentiment","watchlist","alerts","accuracy","chat"];
+    document.querySelectorAll(".tab").forEach((el,i)=>{
+      el.classList.toggle("active", tabNames[i]===t);
+    });
+    tabNames.forEach(name=>{
+      const panel=document.getElementById("tab-"+name);
+      if(panel) panel.style.display = (name===t) ? "flex" : "none";
+    });
+    if(t==="alerts"){loadAlerts();}
+    if(t==="watchlist"){loadWatchlist();}
+    if(t==="accuracy"){loadAccuracy();}
+    if(t==="chat"){
+      // Update chat context label when switching to chat
+      if(curData){
+        document.getElementById("chatContextLabel").textContent=
+          `Loaded: ${curData.asset_name} @ ${curData.current_price} — Ask me anything!`;
+      }
+      document.getElementById("chatInput").focus();
+    }
+  }
+
+  // ── CHAT ─────────────────────────────────────────────────────────────────
+  let chatHistory = [];
+
+  function sendSuggestion(el){
+    document.getElementById("chatInput").value = el.textContent;
+    sendChat();
+  }
+
+  async function sendChat(){
+    const apiKey = document.getElementById("apiKey").value.trim();
+    const input = document.getElementById("chatInput");
+    const message = input.value.trim();
+    if(!message) return;
+    if(!apiKey){ appendMessage("bot", "⚠️ Please enter your Groq API key on the left panel first!"); return; }
+
+    // Show user message
+    appendMessage("user", message);
+    input.value = "";
+    input.style.height = "44px";
+
+    // Show typing indicator
+    const typingId = "typing-"+Date.now();
+    appendTyping(typingId);
+
+    const btn = document.getElementById("chatSendBtn");
+    btn.disabled = true;
+    btn.textContent = "...";
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          apiKey,
+          message,
+          marketContext: curData || null,
+          chatHistory: chatHistory.slice(-10) // last 10 messages for context
+        })
+      });
+      const data = await res.json();
+      if(!res.ok || data.error) throw new Error(data.error);
+
+      // Remove typing indicator
+      document.getElementById(typingId)?.remove();
+
+      // Add to history for multi-turn
+      chatHistory.push({role:"user", content:message});
+      chatHistory.push({role:"assistant", content:data.reply});
+      if(chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+
+      appendMessage("bot", data.reply);
+    } catch(e) {
+      document.getElementById(typingId)?.remove();
+      appendMessage("bot", `⚠️ Error: ${e.message}`);
+    }
+
+    btn.disabled = false;
+    btn.textContent = "SEND";
+  }
+
+  function appendMessage(role, text){
+    const container = document.getElementById("chatMessages");
+    const isUser = role === "user";
+    const div = document.createElement("div");
+    div.style.cssText = `display:flex;gap:10px;align-items:flex-start;justify-content:${isUser?"flex-end":"flex-start"}`;
+
+    // Format text: convert **bold** and newlines
+    const formatted = text
+      .replace(/\*\*(.*?)\*\*/g, '<span style="color:#fff;font-weight:bold">$1</span>')
+      .replace(/\n/g, "<br>");
+
+    if(isUser){
+      div.innerHTML = `
+        <div style="background:linear-gradient(135deg,rgba(168,85,247,0.2),rgba(59,130,246,0.2));border:1px solid rgba(168,85,247,0.3);padding:10px 14px;max-width:70%;line-height:1.6;font-size:12px;color:#c8d8e8;border-radius:8px 0 8px 8px">${formatted}</div>
+        <div style="width:28px;height:28px;background:#1a2535;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">👤</div>`;
+    } else {
+      div.innerHTML = `
+        <div style="width:28px;height:28px;background:linear-gradient(135deg,#a855f7,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">🤖</div>
+        <div style="background:#0d1520;border:1px solid #1a2535;padding:12px 16px;max-width:75%;line-height:1.6;font-size:12px;color:#a0c0d8;border-radius:0 8px 8px 8px">${formatted}</div>`;
+    }
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function appendTyping(id){
+    const container = document.getElementById("chatMessages");
+    const div = document.createElement("div");
+    div.id = id;
+    div.style.cssText = "display:flex;gap:10px;align-items:flex-start";
+    div.innerHTML = `
+      <div style="width:28px;height:28px;background:linear-gradient(135deg,#a855f7,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">🤖</div>
+      <div style="background:#0d1520;border:1px solid #1a2535;padding:12px 16px;border-radius:0 8px 8px 8px;display:flex;gap:4px;align-items:center">
+        <div style="width:6px;height:6px;background:#a855f7;border-radius:50%;animation:pulse .8s infinite"></div>
+        <div style="width:6px;height:6px;background:#a855f7;border-radius:50%;animation:pulse .8s .2s infinite"></div>
+        <div style="width:6px;height:6px;background:#a855f7;border-radius:50%;animation:pulse .8s .4s infinite"></div>
+      </div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  document.addEventListener("keydown",e=>{
+    // Only trigger fetchData on Enter if NOT in chat input
+    if(e.key==="Enter" && document.activeElement.id !== "chatInput") fetchData();
+  });
+  pollAlerts();
+
+  function setBtn(id,sp,icon,txt){const b=document.getElementById(id);b.disabled=true;b.innerHTML=`<div class="sp ${sp}"></div>${txt}`;}
+  function rstBtn(id,icon,txt){const b=document.getElementById(id);b.disabled=false;b.innerHTML=`${icon} ${txt}`;}
+
+  // ── FETCH DATA ──────────────────────────────────────────────────────────
+  async function fetchData(){
+    const apiKey=document.getElementById("apiKey").value.trim();
+    const symbol=document.getElementById("symbol").value.trim();
+    const targetValue=document.getElementById("targetValue").value.trim();
+    if(!apiKey||!symbol){alert("Enter API key and symbol!");return;}
+    setBtn("fetchBtn","spo","▶","FETCHING...");
+    switchTab("market");
+    document.getElementById("mktWelcome").style.display="none";
+    document.getElementById("mktResult").style.display="none";
+    try{
+      const res=await fetch("/api/market",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({apiKey,symbol,targetValue})});
+      const data=await res.json();
+      if(!res.ok||data.error)throw new Error(data.error);
+      curData=data;curSym=symbol;
+      renderMarket(data,symbol);
+      ["predictBtn","sentimentBtn","addWatchBtn"].forEach(id=>document.getElementById(id).disabled=false);
+    }catch(e){
+      document.getElementById("mktWelcome").style.display="flex";
+      document.getElementById("mktWelcome").innerHTML=`<div class="eb" style="opacity:1">⚠ ${e.message}</div>`;
+    }
+    rstBtn("fetchBtn","▶","FETCH DATA");
+  }
+
+  // ── PREDICTION ──────────────────────────────────────────────────────────
+  async function runPrediction(){
+    if(!curData){alert("Fetch data first!");return;}
+    const apiKey=document.getElementById("apiKey").value.trim();
+    const targetValue=document.getElementById("targetValue").value.trim();
+    setBtn("predictBtn","spp","◆","PREDICTING...");
+    switchTab("predict");
+    document.getElementById("predWelcome").style.display="none";
+    document.getElementById("predResult").style.display="none";
+    try{
+      const res=await fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({apiKey,symbol:curSym,targetValue,marketData:curData})});
+      const pred=await res.json();
+      if(!res.ok||pred.error)throw new Error(pred.error);
+      renderPred(pred,targetValue);
+      loadAccuracy();
+    }catch(e){
+      document.getElementById("predResult").style.display="flex";
+      document.getElementById("predResult").innerHTML=`<div class="eb">⚠ ${e.message}</div>`;
+    }
+    rstBtn("predictBtn","◆","AI PREDICTION");
+  }
+
+  // ── SENTIMENT ───────────────────────────────────────────────────────────
+  async function runSentiment(){
+    if(!curData){alert("Fetch data first!");return;}
+    const apiKey=document.getElementById("apiKey").value.trim();
+    setBtn("sentimentBtn","spb","●","ANALYSING...");
+    switchTab("sentiment");
+    document.getElementById("sentWelcome").style.display="none";
+    document.getElementById("sentResult").style.display="none";
+    try{
+      const res=await fetch("/api/sentiment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({apiKey,symbol:curSym,marketData:curData})});
+      const sent=await res.json();
+      if(!res.ok||sent.error)throw new Error(sent.error);
+      renderSent(sent);
+    }catch(e){
+      document.getElementById("sentResult").style.display="flex";
+      document.getElementById("sentResult").innerHTML=`<div class="eb">⚠ ${e.message}</div>`;
+    }
+    rstBtn("sentimentBtn","●","SENTIMENT");
+  }
+
+  // ── WATCHLIST ────────────────────────────────────────────────────────────
+  async function addToWatchlist(){
+    const apiKey=document.getElementById("apiKey").value.trim();
+    const symbol=document.getElementById("symbol").value.trim();
+    const targetValue=document.getElementById("targetValue").value.trim();
+    if(!symbol){alert("Enter a symbol!");return;}
+    try{
+      const res=await fetch("/api/watchlist/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({symbol,targetValue,apiKey})});
+      const data=await res.json();
+      if(!res.ok||data.error){alert(data.error);return;}
+      document.getElementById("watchCount").textContent=data.count;
+      alert(`✅ ${symbol} added to watchlist!`);
+      loadWatchlist();
+      switchTab("watchlist");
+    }catch(e){alert("Error: "+e.message);}
+  }
+
+  async function removeFromWatchlist(symbol){
+    await fetch(`/api/watchlist/${encodeURIComponent(symbol)}`,{method:"DELETE"});
+    loadWatchlist();
+  }
+
+  async function loadWatchlist(){
+    const res=await fetch("/api/watchlist");
+    const wl=await res.json();
+    document.getElementById("watchCount").textContent=wl.length;
+    const el=document.getElementById("watchlistContent");
+    if(wl.length===0){el.innerHTML=`<div class="center-screen"><div style="font-size:40px">👁</div><div class="ct">Watchlist Empty</div><div class="cs">Fetch an asset then click<br/>"+ ADD TO WATCHLIST"</div></div>`;return;}
+    el.innerHTML=`
+      <div class="card"><div class="ctitle">Watchlist (${wl.length} assets)</div>
+        ${wl.map(w=>`
+          <div class="wl-item">
+            <div>
+              <div class="wl-symbol">${w.symbol}</div>
+              ${w.lastPrice?`<div class="wl-price">${w.currency||""} ${w.lastPrice?.toFixed(2)}</div>`:`<div style="font-size:11px;color:#2a4050">Not checked yet</div>`}
+              ${w.targetValue?`<div class="wl-target">🎯 Target: ${w.targetValue}</div>`:""}
+              <div class="wl-meta">Added: ${new Date(w.addedAt).toLocaleDateString()} ${w.lastChecked?`· Checked: ${new Date(w.lastChecked).toLocaleTimeString()}`:"· Not checked yet"}</div>
+            </div>
+            <button class="wl-del" onclick="removeFromWatchlist('${w.symbol}')">✕ REMOVE</button>
+          </div>`).join("")}
+      </div>
+      <div class="card"><div class="ctitle">Auto-Check Control</div>
+        <div class="auto-status" id="autoStatusBox2">
+          <div class="auto-dot ${autoOn?"auto-on":"auto-off"}"></div>
+          <span>${autoOn?"Auto-check is RUNNING":"Auto-check is OFF"}</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn bg" style="margin:0" onclick="startAutoCheck()">▶ START AUTO-CHECK</button>
+          <button class="btn" style="margin:0;border:1px solid #ef4444;color:#ef4444" onclick="stopAutoCheck()">■ STOP</button>
+        </div>
+        <div class="anote" style="margin-top:6px">Auto-check fetches prices for all watchlist items at the selected interval and sends alerts if targets are hit or big price moves occur.</div>
+      </div>
+      <div class="disc">Auto-check runs while this app is open. Close = stops checking.</div>`;
+  }
+
+  // ── AUTO-CHECK ───────────────────────────────────────────────────────────
+  async function toggleAutoCheck(){
+    if(autoOn)await stopAutoCheck();else await startAutoCheck();
+  }
+
+  async function startAutoCheck(){
+    const mins=document.getElementById("intervalSelect").value;
+    const res=await fetch("/api/autocheck/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({intervalMinutes:parseInt(mins)})});
+    const data=await res.json();
+    autoOn=true;
+    updateAutoUI();
+    alert(`✅ Auto-check started! Checking every ${mins} minutes.`);
+    setTimeout(pollAlerts,3000);
+  }
+
+  async function stopAutoCheck(){
+    await fetch("/api/autocheck/stop",{method:"POST"});
+    autoOn=false;
+    updateAutoUI();
+  }
+
+  function updateAutoUI(){
+    document.getElementById("autoStatusBadge").textContent=autoOn?"⏰ AUTO: ON":"⏰ AUTO: OFF";
+    document.getElementById("autoStatusBadge").className=`badge ${autoOn?"b-green":"b-orange"}`;
+    const dot=document.getElementById("autoDot");
+    if(dot){dot.className=`auto-dot ${autoOn?"auto-on":"auto-off"}`;}
+    const txt=document.getElementById("autoStatusText");
+    if(txt){txt.textContent=autoOn?"Auto-check RUNNING":"Auto-check OFF";}
+  }
+
+  // ── ALERTS ───────────────────────────────────────────────────────────────
+  async function pollAlerts(){
+    const res=await fetch("/api/alerts");
+    const data=await res.json();
+    const unread=data.filter(a=>!a.read).length;
+    const el=document.getElementById("alertCount");
+    if(unread>0){el.style.display="inline";el.textContent=unread;}
+    else{el.style.display="none";}
+  }
+
+  async function loadAlerts(){
+    try{
+      const res=await fetch("/api/alerts");
+      const alerts=await res.json();
+      const el=document.getElementById("alertsContent");
+      if(!el)return;
+      if(alerts.length===0){
+        el.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:280px;opacity:.5">
+          <div style="font-size:40px">🔔</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;letter-spacing:5px;color:#2a5070;text-transform:uppercase">No Alerts Yet</div>
+          <div style="font-size:11px;color:#1a3040;letter-spacing:2px;text-align:center">Add assets to watchlist and start auto-check<br/>Alerts appear when prices move or hit your target</div>
+        </div>`;
+        return;
+      }
+      const unread=alerts.filter(a=>!a.read).length;
+      el.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;padding:18px 22px;width:100%">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:#2a5060;text-transform:uppercase">${alerts.length} ALERTS · ${unread} UNREAD</div>
+          <button onclick="clearAlerts()" style="font-size:10px;padding:3px 10px;border:1px solid #2a4050;color:#4a6070;background:transparent;cursor:pointer;font-family:'Share Tech Mono',monospace">CLEAR ALL</button>
+        </div>
+        ${alerts.map(a=>{
+          const borderCol=a.type==="up"?"#22c55e":a.type==="target"?"#fbbf24":a.type==="down"||a.type==="warning"?"#ef4444":"#3b82f6";
+          return`<div style="padding:10px 14px;background:#080e14;border-left:3px solid ${borderCol};opacity:${a.read?0.5:1}">
+            <div style="font-size:12px;color:#a0c0d8;line-height:1.5;margin-bottom:4px">${a.message}</div>
+            <div style="font-size:10px;color:#2a4050;display:flex;justify-content:space-between;align-items:center">
+              <span>${a.time} · ${a.symbol}</span>
+              ${!a.read?`<span onclick="markRead(${a.id})" style="font-size:9px;color:#3b82f6;cursor:pointer;border:1px solid rgba(59,130,246,0.2);padding:1px 6px">MARK READ</span>`:""}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }catch(e){
+      document.getElementById("alertsContent").innerHTML=`<div style="padding:20px;color:#ef4444;font-size:12px">Error loading alerts: ${e.message}</div>`;
+    }
+  }
+
+  async function markRead(id){
+    await fetch(`/api/alerts/read/${id}`,{method:"POST"});
+    loadAlerts();pollAlerts();
+  }
+
+  async function clearAlerts(){
+    await fetch("/api/alerts/clear",{method:"DELETE"});
+    loadAlerts();pollAlerts();
+  }
+
+  // ── ACCURACY ─────────────────────────────────────────────────────────────
+  async function loadAccuracy(){
+    const [histRes,accRes]=await Promise.all([fetch("/api/history"),fetch("/api/accuracy")]);
+    const hist=await histRes.json();
+    const acc=await accRes.json();
+    const el=document.getElementById("accuracyContent");
+    const accColor=acc.accuracy>=70?"#22c55e":acc.accuracy>=50?"#f97316":"#ef4444";
+    el.innerHTML=`
+      <div class="card"><div class="ctitle">AI Accuracy Score</div>
+        <div class="acc-big" style="color:${accColor}">${acc.accuracy}%</div>
+        <div class="acc-label">${acc.correct} correct / ${acc.verified} verified predictions</div>
+        <div class="acc-grid">
+          ${[["Total",acc.total,"#8ab0c8"],["Verified",acc.verified,"#f97316"],["Correct",acc.correct,"#22c55e"],["Accuracy",acc.accuracy+"%",accColor]]
+            .map(([l,v,c])=>`<div class="dc"><div class="dcl">${l}</div><div class="dcv" style="color:${c}">${v}</div></div>`).join("")}
+        </div>
+      </div>
+      ${hist.length>0?`
+      <div class="card"><div class="ctitle">Prediction Log (${hist.length})</div>
+        <table class="ht">
+          <thead><tr><th>Asset</th><th>Prediction</th><th>Conf</th><th>Price</th><th>Result</th><th>Verify</th></tr></thead>
+          <tbody>
+            ${hist.map(h=>`<tr>
+              <td>${h.symbol}</td>
+              <td class="${h.prediction==="UP"?"hup":"hdn"}">${h.prediction==="UP"?"↑UP":"↓DOWN"}</td>
+              <td>${h.confidence}%</td>
+              <td>${h.currency||""} ${h.priceAtTime?.toFixed(2)||"N/A"}</td>
+              <td>${h.verified?(h.correct?`<span class="hup">✓ CORRECT</span>`:`<span class="hdn">✗ WRONG</span>`):`<span style="color:#2a4050">Pending</span>`}</td>
+              <td>${!h.verified?`<button class="vcbtn vc-correct" onclick="verify(${h.id},true)">✓</button> <button class="vcbtn vc-wrong" onclick="verify(${h.id},false)">✗</button>`:`<span style="color:#2a4050">Done</span>`}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+        <div class="anote" style="margin-top:8px">After a prediction plays out, click ✓ (correct) or ✗ (wrong) to track AI accuracy over time.</div>
+      </div>`:`<div class="center-screen" style="min-height:200px"><div class="cs">No predictions yet.<br/>Run AI Prediction to start tracking.</div></div>`}`;
+  }
+
+  async function verify(id,correct){
+    await fetch(`/api/history/verify/${id}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({correct,actualPrice:null})});
+    loadAccuracy();
+  }
+
+  // ── RENDER MARKET ────────────────────────────────────────────────────────
+  function renderMarket(d,sym){
+    const isDown=d.direction==="down";
+    const prices=d.intradayPoints||[];
+    let chartHTML="";
+    if(prices.length>1){
+      const mn=Math.min(...prices),mx=Math.max(...prices),rng=mx-mn||1;
+      const labels=["Earlier","","","","","Now"];
+      chartHTML=`<div class="card"><div class="ctitle">Today's Price Movement (Intraday)</div>
+        <div class="chart-bars">${prices.map((p,i)=>{const h=Math.max(5,Math.round(((p-mn)/rng)*42)+5);const c=i===prices.length-1?"#f97316":p>=(prices[i-1]||p)?"#22c55e":"#ef4444";
+        return`<div class="bw"><div class="bar" style="height:${h}px;background:${c};opacity:.85" title="₹${p?.toLocaleString('en-IN',{maximumFractionDigits:2})}"></div><div class="bl">${labels[i]||""}</div></div>`;}).join("")}
+        </div></div>`;
+    }
+    const newsHTML=(d.news||[]).map(n=>`<div class="nb"><div class="nhl">${n.headline}</div><div class="nm"><span>${n.source}</span><span>${n.time}</span><span class="nbadge nb-${n.sentiment}">${n.sentiment}</span></div></div>`).join("");
+    const tnHTML=d.target_note&&d.target_note.trim()?`<div class="tn">◉ ${d.target_note}</div>`:"";
+    const orCls=`or-${d.market_outlook==="bullish"?"b":d.market_outlook==="bearish"?"d":"n"}`;
+    const orHTML=d.outlook_reason?`<div class="or ${orCls}">◆ ${d.market_outlook?.toUpperCase()}: ${d.outlook_reason}</div>`:"";
+    const sessionColor=d.market_session?.includes("OPEN")?"#22c55e":"#ef4444";
+    const el=document.getElementById("mktResult");
+    el.style.display="flex";
+    el.innerHTML=`
+      <div class="rh">
+        <div>
+          <div class="an">${d.asset_name}</div>
+          <div class="at">▸ ${d.asset_type} · ${sym.toUpperCase()} · <span style="color:${sessionColor}">${d.market_session}</span> · ${d.ist_time}</div>
+          <div style="font-size:10px;color:#2a4060;margin-top:2px">USD/INR Rate: ₹${d.usd_inr_rate} · Original: ${d.current_price_usd}</div>
+          ${tnHTML}${orHTML}
+        </div>
+        <div style="text-align:right">
+          <div class="pv ${isDown?"dn":""}">${d.current_price}</div>
+          <div class="pc"><span class="${isDown?"dnt":"up"}">${isDown?"▼":"▲"} ${d.change_rupee} (${d.change_percent})</span></div>
+          <div class="ts">vs yesterday close ${d.prev_close}</div>
+          <div class="ts">${d.data_as_of}</div>
+        </div>
+      </div>
+      <div class="card"><div class="ctitle">Today's Trading Data</div>
+        <div class="dg">${[
+          ["Today Open",d.today_open],
+          ["Day High",d.day_high],
+          ["Day Low",d.day_low],
+          ["Prev Close",d.prev_close],
+          ["52W High",d.week_52_high],
+          ["52W Low",d.week_52_low],
+          ["Volume",d.volume],
+          ["Change",d.change_percent],
+          ["Change ₹",d.change_rupee]
+        ].map(([l,v])=>`<div class="dc"><div class="dcl">${l}</div><div class="dcv">${v||"N/A"}</div></div>`).join("")}</div>
+      </div>
+      ${chartHTML}
+      <div class="card"><div class="ctitle">Today's Summary</div><div class="sb">${d.summary}</div></div>
+      <div class="card"><div class="ctitle">Latest News</div>${newsHTML||`<div class="sb" style="color:#2a4050">No news available.</div>`}</div>
+      <div class="disc">All prices in Indian Rupees (₹). AI analysis for informational purposes only. Not financial advice.</div>`;
+  }
+
+  // ── RENDER PREDICTION ────────────────────────────────────────────────────
+  function renderPred(p,tv){
+    const isUp=p.prediction==="UP",conf=p.confidence||50;
+    const tvHTML=p.target_value_prediction&&p.target_value_prediction.trim()&&tv?
+      `<div style="padding:8px 12px;border-left:3px solid ${isUp?"#22c55e":"#ef4444"};background:${isUp?"rgba(34,197,94,0.04)":"rgba(239,68,68,0.04)"};margin-top:0">
+        <div style="font-size:10px;letter-spacing:2px;color:#4a6070;margin-bottom:2px">YOUR TARGET: ${tv}</div>
+        <div style="font-size:12px;color:${isUp?"#22c55e":"#ef4444"}">${p.target_value_prediction}</div></div>`:"";
+    const tech=p.technical_signals||{};
+    const el=document.getElementById("predResult");
+    el.style.display="flex";
+    el.innerHTML=`
+      <div class="pred-card ${isUp?"pred-up":"pred-dn"}">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div><div style="font-size:9px;letter-spacing:3px;color:#4a6070;margin-bottom:3px">PRICE PREDICTION</div>
+            <div class="pb ${isUp?"pb-up":"pb-dn"}">${isUp?"↑":"↓"} ${p.prediction}</div>
+            <div style="font-size:11px;color:#4a6070;margin-top:3px">${(p.analysis_summary||"").split(".")[0]}</div></div>
+          <div style="text-align:right"><div class="cbn" style="color:${isUp?"#22c55e":"#ef4444"}">${conf}%</div>
+            <div style="font-size:9px;letter-spacing:2px;color:#4a6070">CONFIDENCE</div>
+            <div style="height:3px;background:#1a2535;margin-top:5px;width:110px;margin-left:auto"><div style="height:3px;width:${conf}%;background:${isUp?"#22c55e":"#ef4444"};transition:width .8s"></div></div>
+            <div style="font-size:10px;color:#4a6070;margin-top:3px">${p.confidence_label||""}</div></div>
+        </div>
+        <div class="dg">
+          <div class="dc"><div class="dcl">Target Low</div><div class="dcv">${p.price_target_low||"N/A"}</div></div>
+          <div class="dc"><div class="dcl">Target High</div><div class="dcv">${p.price_target_high||"N/A"}</div></div>
+          <div class="dc"><div class="dcl">Outlook</div><div class="dcv" style="color:${isUp?"#22c55e":"#ef4444"}">${p.prediction}</div></div>
+        </div>
+        <div style="margin-top:1px" class="dg"><div class="dc" style="grid-column:span 3"><div class="dcl">Short Term (1-3 Days)</div><div class="dcv" style="font-size:11px;line-height:1.5">${p.short_term||"N/A"}</div></div></div>
+        <div style="margin-top:1px" class="dg"><div class="dc" style="grid-column:span 3"><div class="dcl">Long Term (1-2 Weeks)</div><div class="dcv" style="font-size:11px;line-height:1.5">${p.long_term||"N/A"}</div></div></div>
+        ${tvHTML}
+      </div>
+      <div class="card"><div class="ctitle">Key Factors</div>${(p.key_factors||[]).map((f,i)=>`<div style="padding:7px 10px;background:#080e14;border-left:2px solid #f97316;margin-bottom:4px;font-size:11px;color:#7090a8;line-height:1.4"><span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#f97316">#${i+1}</span> ${f}</div>`).join("")}</div>
+      <div class="card"><div class="ctitle">Technical Signals</div>
+        <div class="dg">
+          <div class="dc"><div class="dcl">Trend</div><div class="dcv">${tech.trend||"N/A"}</div></div>
+          <div class="dc"><div class="dcl">Momentum</div><div class="dcv">${tech.momentum||"N/A"}</div></div>
+          <div class="dc"><div class="dcl">Support</div><div class="dcv">${tech.support_level||"N/A"}</div></div>
+          <div class="dc"><div class="dcl">Resistance</div><div class="dcv">${tech.resistance_level||"N/A"}</div></div>
+        </div></div>
+      ${(p.risks||[]).length?`<div class="card"><div class="ctitle">Risks</div>${p.risks.map(r=>`<div style="padding:7px 10px;background:#080e14;border-left:2px solid #ef4444;margin-bottom:4px;font-size:11px;color:#7090a8;line-height:1.4">⚠ ${r}</div>`).join("")}</div>`:""}
+      <div class="card"><div class="ctitle">Recommendation</div><div style="padding:10px 14px;border-left:3px solid #a855f7;background:rgba(168,85,247,0.04);font-size:12px;color:#c084fc;line-height:1.5">◆ ${p.recommendation||"Monitor closely."}</div></div>
+      <div class="disc">AI predictions for informational purposes only. Not financial advice.</div>`;
+  }
+
+  // ── RENDER SENTIMENT ─────────────────────────────────────────────────────
+  function renderSent(s){
+    const score=s.overall_sentiment_score||50;
+    const fg=s.fear_greed||{};
+    const fgs=fg.score||50;
+    const needleDeg=-90+(fgs*1.8);
+    const sb=s.sentiment_breakdown||{};
+    const buzz=s.social_buzz||{};
+    const signal=s.sentiment_signal||"WATCH";
+    const sigCls={BUY:"sig-buy",SELL:"sig-sell",HOLD:"sig-hold",WATCH:"sig-watch"}[signal]||"sig-watch";
+    const fgCls=fgs<25?"#ef4444":fgs<45?"#f97316":fgs<55?"#eab308":fgs<75?"#84cc16":"#22c55e";
+    const gfHTML=(s.global_factors||[]).map(gf=>`<div class="gfi gfi-${gf.impact==="Positive"?"pos":gf.impact==="Negative"?"neg":"neu"}"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#a0c0d8">${gf.factor}</span><span class="nbadge nb-${gf.impact==="Positive"?"pos":gf.impact==="Negative"?"neg":"neu"}">${gf.impact}</span></div><div style="font-size:11px;color:#4a6070;line-height:1.4">${gf.description}</div></div>`).join("");
+    const el=document.getElementById("sentResult");
+    el.style.display="flex";
+    el.innerHTML=`
+      <div class="sig-box ${sigCls}">
+        <div style="font-size:9px;letter-spacing:4px;color:#4a6070;margin-bottom:4px">SENTIMENT SIGNAL</div>
+        <div class="sw">${signal}</div>
+        <div style="font-size:12px;color:#7090a8;margin-top:5px;line-height:1.4">${s.signal_reason||""}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1a2535">
+        <div class="dc" style="padding:14px;text-align:center">
+          ${fg.available?`<div class="pl" style="margin-bottom:8px">Fear & Greed Index</div>
+            <div class="fgg"><div class="fgg-bg"></div><div class="fgg-mask"></div><div class="fgg-needle" style="transform:translateX(-50%) rotate(${needleDeg}deg)"></div><div class="fgg-center"></div></div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;color:${fgCls}">${fgs}</div>
+            <div style="font-size:10px;letter-spacing:2px;color:${fgCls};margin-top:2px">${fg.rating||""}</div>`
+          :`<div class="pl">Overall Score</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:900;color:${score>60?"#22c55e":score<40?"#ef4444":"#f97316"};margin:12px 0">${score}</div>`}
+        </div>
+        <div class="dc" style="padding:14px">
+          <div class="pl" style="margin-bottom:8px">${s.overall_sentiment||"Neutral"}</div>
+          ${[["News",sb.news_score||50,"#22c55e"],["Momentum",sb.momentum_score||50,"#f97316"],["Market Mood",sb.mood_score||50,"#a855f7"],["Global",sb.global_score||50,"#3b82f6"]]
+            .map(([l,v,c])=>`<div class="sr"><div class="sl" style="font-size:10px;color:#4a6070">${l}</div><div class="sbb"><div class="sbf" style="width:${v}%;background:${c}"></div></div><div style="font-size:11px;color:#8ab0c8;width:30px;text-align:right">${v}</div></div>`).join("")}
+        </div>
+      </div>
+      <div class="card"><div class="ctitle">Social Buzz</div>
+        <div class="dg">
+          <div class="dc"><div class="dcl">Retail Mood</div><div class="dcv" style="color:${buzz.retail_sentiment==="Bullish"?"#22c55e":buzz.retail_sentiment==="Bearish"?"#ef4444":"#f97316"}">${buzz.retail_sentiment||"Neutral"}</div></div>
+          <div class="dc"><div class="dcl">Confidence</div><div class="dcv">${buzz.retail_confidence||"Medium"}</div></div>
+          <div class="dc"><div class="dcl">Buzz Level</div><div class="dcv" style="color:#a855f7">${buzz.buzz_level||"Medium"}</div></div>
+        </div>
+        ${(buzz.trending_topics||[]).length?`<div style="margin-top:8px">${buzz.trending_topics.map(t=>`<span style="display:inline-flex;font-size:10px;padding:2px 7px;border:1px solid rgba(59,130,246,0.2);color:#3b82f6;margin-right:4px;margin-bottom:4px">#${t}</span>`).join("")}</div>`:""}
+      </div>
+      <div class="card"><div class="ctitle">Global Factors</div>${gfHTML}</div>
+      <div class="card"><div class="ctitle">Market Psychology</div><div class="sb">${s.market_psychology||""}</div></div>
+      <div class="card"><div class="ctitle">Sentiment Summary</div><div class="sb">${s.sentiment_summary||""}</div></div>
+      <div style="font-size:10px;color:#1a3040;text-align:center">Analyzed: ${s.analyzed_at||""}</div>
+      <div class="disc">AI analysis for informational purposes only. Not financial advice.</div>`;
+  }
+
+  pollAlerts();
+
+</script>
+</body>
+</html>
